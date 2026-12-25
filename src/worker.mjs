@@ -40,12 +40,12 @@ export async function route(req) {
   try{msg=JSON.parse(raw+decoder.decode())}catch{return error(-32700,'Parse error')}
   if(msg?.jsonrpc!=='2.0'||typeof msg.method!=='string')return error(-32600,'Invalid request')
   if(msg.id===undefined)return new Response(null,{status:202})
-  const ok=result=>send({result})
+  const ok=result=>send({result:{resultType:'complete',...result}})
   switch(msg.method){
-    case 'server/discover':return ok({serverInfo,capabilities,supportedVersions:['2026-07-28']})
+    case 'server/discover':return ok({ttlMs:0,cacheScope:'private',serverInfo,capabilities,supportedVersions:['2026-07-28']})
     case 'initialize':return ok({serverInfo,capabilities,protocolVersion:'2025-11-25'})
     case 'ping':return ok({})
-    case 'tools/list':return ok({tools})
+    case 'tools/list':return ok({tools,ttlMs:0,cacheScope:'private'})
     case 'tools/call':{
       const {name,arguments:args={}}=msg.params||{}
       if(typeof name!=='string'||!Object.hasOwn(descriptions,name)||!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).length)return error(-32602,'Unknown tool or invalid arguments')
