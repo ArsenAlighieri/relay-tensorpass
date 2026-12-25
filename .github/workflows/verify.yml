@@ -1,5 +1,11 @@
 name: Verify Relay
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      record:
+        description: Capture the walkthrough video
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -13,12 +19,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 26
-      - run: if test -f package-lock.json; then npm ci; else npm install; fi
+      - run: npm ci
       - run: npm run build && npm test
       - run: npx playwright install chromium --only-shell
       - run: npm run e2e
-      - run: node test/demo.mjs
-      - run: npx --yes prettier@3.6.2 --write src/ test/ build.mjs preview.mjs && mkdir -p evidence/formatted && cp -r src test build.mjs preview.mjs evidence/formatted/
+      - if: inputs.record
+        run: node test/demo.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:
