@@ -2,7 +2,7 @@ import React,{useEffect,useState,useRef,useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
 import {AiConnect,McpToolSource} from '@tensorpass/aiconnect'
 import {AiConnectProvider,AiChatInline} from '@tensorpass/aiconnect-react'
-import {Activity, History, Bot, CircleCheck, Check, ChevronDown, X, ShieldCheck, Search, TriangleAlert, RotateCcw, Server, FileText, Download, Layers, GitBranch, Timer, ClipboardList, AudioLines, Play, Unplug, CircleHelp, ArrowUpRight, Braces, FlaskConical, Zap} from 'lucide-react'
+import {Activity, History, Bot, CircleCheck, Check, ChevronDown, X, ShieldCheck, Search, RotateCcw, Server, Download, Layers, GitBranch, AudioLines, Play, CircleHelp, ArrowUpRight, Braces, FlaskConical} from 'lucide-react'
 
 import '@tensorpass/aiconnect-react/styles.css'
 import './style.css'
@@ -40,7 +40,7 @@ function Chart({s}){
   const x=n=>n/59*100,y=n=>100-n/max*100
   const path=series.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')
   const items=[['rate','Error rate',s.metrics.rate+'%','10 min'],['p95','P95 latency',s.metrics.p95+' ms','1 min'],['requests','Requests',fmt(s.metrics.requests),'10 min']]
-  return <section className="card metrics">
+  return <section className={"card metrics "+s.phase}>
     <div className="row"><h2><Activity/>Service health</h2><span className="muted tiny">60 min replay · UTC</span></div>
     <div className="stats">{items.map(([key,name,v,hint])=><button key={key} onClick={()=>choose(key)} aria-pressed={key===metric}>
       <span>{name}</span><strong>{v}</strong><small>{hint}</small></button>)}</div>
