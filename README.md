@@ -60,6 +60,12 @@ Open [the preview](http://127.0.0.1:4173). The deployment bundle is a single Wor
 
 The checks cover the three replay models, a real TensorPass MCP client against the HTTP endpoint, unknown calls and invalid arguments, WebMCP registration and cleanup, desktop and mobile investigation, cancellation, approval, trace inspection and chat rendering. Live model answers and production infrastructure are outside these checks.
 
+## Check the public endpoint
+
+Run `node test/public.mjs` after installing dependencies, or select **Compare the live MCP endpoint** in the [manual check](https://github.com/ArsenAlighieri/relay-tensorpass/actions/workflows/verify.yml). It verifies the exact tool inventory and 24 results through the TensorPass client across all three drills, both before and after recovery. No credentials are needed.
+
+Related SDK work · [Test per-call idempotency and approval across a session restart](https://github.com/tensorpass/aiconnect/pull/1485). The test uses a stateful bookshop server. Relay's own endpoint is stateless.
+
 ## Attribution
 
 Built with TensorPass AI Connect 0.1.27, React, Lucide, Inter and esbuild. Source, tests, documentation and the recording script were prepared with OpenAI GPT-6 in Codex. This is an independent application. No upstream endorsement or merged contribution is implied.

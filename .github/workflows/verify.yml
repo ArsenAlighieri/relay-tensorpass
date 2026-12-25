@@ -2,6 +2,10 @@ name: Verify Relay
 on:
   workflow_dispatch:
     inputs:
+      live:
+        description: Compare the live MCP endpoint with the reference replay
+        type: boolean
+        default: false
       record:
         description: Capture the walkthrough video
         type: boolean
@@ -23,6 +27,8 @@ jobs:
       - run: npm run build && npm test
       - run: npx playwright install chromium --only-shell
       - run: npm run e2e
+      - if: inputs.live
+        run: node test/public.mjs
       - if: inputs.record
         run: node test/demo.mjs
       - uses: actions/upload-artifact@v6
