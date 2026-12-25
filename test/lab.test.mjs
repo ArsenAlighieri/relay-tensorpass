@@ -22,6 +22,20 @@ for (const id of Object.keys(drills))
       active.minutes.slice(-10).reduce((s, m) => s + m.errors, 0),
     );
   });
+for (const id of Object.keys(drills)) {
+  test(id + " recovery replays the same load across seeds", () => {
+    for (const seed of [0, 1, 41, 1024]) {
+      const active = sample(id, "active", seed);
+      const recovered = sample(id, "recovered", seed);
+      assert.deepEqual(active.minutes.map(m => m.requests), recovered.minutes.map(m => m.requests));
+      assert.equal(active.metrics.requests, recovered.metrics.requests);
+      assert.equal(recovered.metrics.errors, 0);
+      assert.equal(recovered.release.minute, 50);
+      if (id !== "traffic") assert.equal(recovered.release.from, active.release.to);
+      else assert.equal(recovered.release.to, "6");
+    }
+  });
+}
 test("TensorPass MCP client discovers tools and reads server evidence", async (t) => {
   const server = serve(0);
   t.after(() => server.close());

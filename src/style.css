@@ -849,3 +849,10 @@ pre {
     display: none;
   }
 }
+
+.comparison {margin-top:18px;text-align:left;font-size:.9rem}
+.comparison div {display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0}
+.comparison b {color:var(--teal);font-weight:630;font-variant-numeric:tabular-nums}
+.success:has(.comparison){padding:12px 0 18px}
+.recovered .stats button:first-child strong,.healthy .stats button:first-child strong{color:var(--teal)}
+.modalbody a{color:var(--teal)}

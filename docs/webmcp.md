@@ -14,3 +14,7 @@ The [WebMCP draft](https://webmachinelearning.github.io/webmcp/) describes regis
 The [adapter](../src/webmcp.mjs) accepts only explicitly read-only definitions. Its contract is intentionally narrow. The Relay server returns JSON strings, so the modern result conversion assumes JSON. A general SDK adapter must also decide how to represent arbitrary text, images, failures, tool-name collisions and stale registrations. A single abort signal tears down a batch when registration fails partway through. The [tests](../test/lab.test.mjs) verify partial rollback and rejected calls with fake registries.
 
 For the upstream roadmap, maintainers should settle the target API before a contribution changes their public interface. A public contribution would also need the repository's issue claim and peer reviews. Relay does not expose a write tool or alter the SDK's approval policy.
+
+## Browser check on the public deployment
+
+On 25 December 2026 the ChatGPT in-app browser discovered all four tools. Calling them through the browser returned 328 failures, the 900 ms to 180 ms change, trace r59-196 (HTTP 504), and a proposal to restore v2.8.3. The approval dialog remained a page control. After approval the browser exposed four fresh registrations and returned v2.8.3, zero errors and a null proposal. This check did not involve a model account.

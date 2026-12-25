@@ -58,24 +58,27 @@ export function sample(id, phase, seed = 41) {
       const payment = 45 + 161 * random();
       const connections = Math.floor(4 + 11 * random());
       const load = Math.floor(random() * count);
-      const failed =
+      // Draw the same retry delay for a request even if the recovery prevents it.
+      // Otherwise the random stream shifts and the replay compares different loads.
+      const wouldFail =
         id === "timeout"
-          ? payment > (degraded ? 180 : 900)
+          ? payment > 180
           : id === "pool"
-            ? connections > (degraded ? 12 : 64)
-            : load >= (restored ? 6 : 3) * 122;
-      const duration = Math.round(
-        26 +
-          random() * 32 +
-          (id === "timeout"
-            ? Math.min(payment, degraded ? 180 : 900)
-            : 85 * random()) +
-          (failed ? 430 + 170 * random() + 95 * Math.sin(m / 2) : 0),
-      );
+            ? connections > 12
+            : load >= 3 * 122;
+      const failed = degraded ? wouldFail :
+        id === "timeout" ? payment > 900 :
+        id === "pool" ? connections > 64 : load >= (restored ? 6 : 3) * 122;
+      const base = 26 + random() * 32;
+      const service = id === "timeout"
+        ? Math.min(payment, degraded ? 180 : 900)
+        : 85 * random();
+      const retry = incident && wouldFail ? 430 + 170 * random() + 95 * Math.sin(m / 2) : 0;
+      const duration = Math.round(base + service + (failed ? retry : 0));
       times.push(duration);
       if (failed) errors++;
       if (failed || i === count - 1)
-        traces.unshift({
+        traces.push({
           minute: m,
           trace: "r" + m + "-" + i,
           status: failed ? drill.status : 200,
@@ -106,10 +109,10 @@ export function sample(id, phase, seed = 41) {
   const release = {
     service: drill.service,
     revision,
-    minute: 32,
-    change: id === "traffic" ? "Inbound traffic doubled" : drill.change,
-    from: drill.before,
-    to:
+    minute: phase === "healthy" ? null : phase === "recovered" ? 50 : 32,
+    change: phase === "healthy" ? "Baseline" : id === "traffic" && phase === "active" ? "Inbound traffic doubled" : drill.change,
+    from: id === "traffic" && phase === "active" ? "1×" : phase === "recovered" ? drill.after : drill.before,
+    to: id === "traffic" && phase === "active" ? "2×" :
       phase === "healthy"
         ? drill.before
         : phase === "recovered"
@@ -134,8 +137,8 @@ export function sample(id, phase, seed = 41) {
     metrics,
     release,
     proposal,
-    logs: traces.slice(0, 10),
-    failures: traces.filter((t) => t.status !== 200).slice(0, 5),
+    logs: traces.slice(-10).reverse(),
+    failures: traces.filter((t) => t.status !== 200).slice(-5).reverse(),
   };
 }
 export const descriptions = {

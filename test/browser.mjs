@@ -45,6 +45,11 @@ try {
         await click("Review plan");
         await click("Approve simulation");
         await page.getByText("Recovery verified").waitFor();
+        await page.getByText("Failed requests", { exact: true }).waitFor();
+        if (scenario === "timeout") {
+          await page.getByText("328 → 0", {exact: true}).waitFor();
+          await page.getByText(/same 2,113 requests/).waitFor();
+        }
         if (scenario === "timeout") await shot("recovered");
       }
       await click("Reset");

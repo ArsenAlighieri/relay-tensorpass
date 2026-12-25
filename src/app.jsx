@@ -355,8 +355,15 @@ function App() {
       const r = await fetch("/api/snapshot?drill=" + id + "&phase=" + phase);
       if (!r.ok) throw Error("Cannot load the replay. Try again.");
       const next = await r.json();
-      if (phase === "recovered" && next.metrics.errors !== 0)
-        throw Error("Verification failed. Inspect the incident again.");
+      if (next.id !== id || next.phase !== phase) throw Error("Unexpected replay. Try again.");
+      if (phase === "recovered") {
+        const sameLoad = s?.id === id && s.phase === "active" &&
+          next.minutes.length === s.minutes.length &&
+          next.minutes.every((m, i) => m.requests === s.minutes[i].requests);
+        if (!sameLoad || next.metrics.errors !== 0)
+          throw Error("Verification failed. Inspect the incident again.");
+        next.before = s.metrics;
+      }
       record(action, next.drill.name + " · " + next.release.revision);
       set(next);
       report(null);
@@ -596,11 +603,14 @@ function App() {
                           </h3>
                           <p>
                             {restored
-                              ? "The final ten simulated minutes recorded zero errors across " +
-                                fmt(s.metrics.requests) +
-                                " requests."
+                              ? "Replayed the same " + fmt(s.metrics.requests) +
+                                " requests over the final ten minutes."
                               : "Start the failure at 14:32 to compare it with normal traffic."}
                           </p>
+                          {restored && <div className="comparison">
+                            <div><span>Failed requests</span><b>{s.before.errors} → {s.metrics.errors}</b></div>
+                            <div><span>Latest p95</span><b>{s.before.p95} → {s.metrics.p95} ms</b></div>
+                          </div>}
                         </div>
                         <button
                           className="primary full"
@@ -700,6 +710,7 @@ function App() {
             {support}. Browser agents can only read this sandbox. Approval stays
             in this tab.
           </p>
+          <p><a href="https://github.com/ArsenAlighieri/relay-tensorpass" target="_blank" rel="noopener noreferrer">View source and tests on GitHub</a></p>
         </Modal>
       )}
       {modal?.trace && (

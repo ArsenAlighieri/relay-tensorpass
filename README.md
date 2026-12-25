@@ -2,11 +2,13 @@
 
 Investigate a checkout failure using [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). Follow a trace from a latency spike to the configuration change that caused it, review a proposed rollback, and check the next ten minutes of traffic.
 
-[Watch the browser recording](docs/relay-demo.webm) · [See the integration](src/app.jsx) · [Read the WebMCP compatibility notes](docs/webmcp.md)
+[**Open the live demo**](https://relay-incident-lab-arsen.arsenalighieri.chatgpt.site/) · [Watch the browser recording](docs/relay-demo.webm) · [See the integration](src/app.jsx) · [Read the WebMCP compatibility notes](docs/webmcp.md)
 
 ![Checkout replay with 328 failed requests and a deployment marker](docs/checkout.png)
 
 ## Try a drill
+
+No account is needed for the guided flow. Open **Run investigation**, then **Review plan** and **Approve simulation**. The two replays use the same synthetic requests. Only the simulated intervention changes. The optional **Ask AI** button uses a visitor's AI Wallet.
 
 1. Select **Checkout timeouts**. At 14:32 the version changes from v2.8.3 to v2.8.4. Click **P95 latency**, then open a 504 trace.
 2. Click **Run investigation**. The real TensorPass `McpToolSource` discovers the server and makes four read-only calls. The guided investigation is deterministic and runs without an LLM.
